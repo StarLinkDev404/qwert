@@ -1,0 +1,23 @@
+-- 1. Все мастера-приемщики, сортировка по фамилии по алфавиту
+SELECT * FROM `masters`
+ORDER BY `last_name` ASC;
+
+-- 2. Автомобили Kia или Hyundai, выпущенные позже 2018 года
+SELECT * FROM `cars`
+WHERE (`brand` = 'Kia' OR `brand` = 'Hyundai') AND `release_year` > 2018;
+
+-- 3. Заказ-наряды с итоговой суммой от 5000 до 25000 рублей
+SELECT * FROM `orders`
+WHERE `total_sum` BETWEEN 5000 AND 25000;
+
+-- 4. Клиенты в формате «Фамилия И.О. — Телефон»
+SELECT CONCAT(`last_name`, ' ', SUBSTRING(`first_name`, 1, 1), '.', SUBSTRING(`patronymic`, 1, 1), '. — ', `phone`) AS `client_info`
+FROM `clients`;
+
+-- 5. Автомобили, в гос. номере которых есть буквы «АВ»
+SELECT * FROM `cars`
+WHERE `license_plate` LIKE '%АВ%';
+
+-- 6. Неисправности, длина описания которых больше 30 символов
+SELECT `id`, `problems` FROM `orders`
+WHERE LENGTH(`problems`) > 30;
