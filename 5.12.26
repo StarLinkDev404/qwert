@@ -47,3 +47,61 @@ GROUP BY d.id, d.code, d.name
 ORDER BY Количество_случаев DESC
 LIMIT 3;
 
+
+
+
+
+
+
+SELECT
+    s.id AS `ID специальности`,
+    s.name AS `Специальность`,
+    ast.id AS `ID статуса`,
+    ast.name AS `Статус`
+FROM specializations s
+CROSS JOIN appointment_statuses ast
+WHERE s.id IN (1, 2, 3)
+ORDER BY s.id, ast.id;
+
+
+SELECT
+    CONCAT_WS(' ', u.surname, u.name, u.patronymic) AS `ФИО`,
+    p.phone AS `Телефон`,
+    p.birth_date AS `Дата рождения`
+FROM patients p
+JOIN users u ON p.id_user = u.id
+WHERE p.birth_date <= '1961-12-01'
+ORDER BY p.birth_date;
+
+SELECT
+    CONCAT_WS(' ', u.surname, u.name, u.patronymic) AS `ФИО`,
+    d.experience_years AS `Стаж работы`
+FROM doctors d
+JOIN users u ON d.id_user = u.id
+WHERE d.experience_years > 15
+ORDER BY d.experience_years DESC;
+
+SELECT
+    sp.name AS `Специальность`,
+    COUNT(s.id) AS `Количество услуг`,
+    ROUND(AVG(s.price)) AS `Средняя цена`
+FROM specializations sp
+LEFT JOIN services s
+    ON sp.id = s.id_specialization
+GROUP BY sp.id, sp.name
+ORDER BY AVG(s.price) DESC;
+
+
+SELECT
+    d.code AS `Код диагноза`,
+    d.name AS `Название диагноза`,
+    COUNT(a.id) AS `Количество случаев`
+FROM diagnoses d
+JOIN appointments a
+    ON d.id = a.id_diagnosis
+GROUP BY d.id, d.code, d.name
+ORDER BY COUNT(a.id) DESC
+LIMIT 3;
+
+
+
