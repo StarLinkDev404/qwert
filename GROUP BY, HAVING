@@ -86,3 +86,57 @@ AND appointment_date >= '2026-10-01'
 AND appointment_date < '2026-12-01'
 ORDER BY appointment_date ASC;
 
+
+
+
+
+
+
+
+SELECT
+    CONCAT(
+        u.surname, ' ',
+        LEFT(u.name, 1), '.',
+        IF(u.patronymic IS NOT NULL AND u.patronymic <> '',
+           CONCAT(LEFT(u.patronymic, 1), '.'),
+           '')
+    ) AS short_name
+FROM doctors d
+JOIN users u ON d.id_user = u.id
+WHERE u.id_role = 3
+ORDER BY u.surname;
+
+SELECT
+    COUNT(*) AS services_count,
+    MIN(price) AS min_price,
+    MAX(price) AS max_price,
+    ROUND(AVG(price)) AS average_price
+FROM services;
+
+SELECT
+    TRIM(REPLACE(name, 'врача', '')) AS service_name,
+    price AS regular_price,
+    15 AS discount_percent,
+    ROUND(price * 0.85) AS discounted_price
+FROM services
+WHERE id_specialization = 4;
+
+SELECT
+    COUNT(*) AS completed_appointments
+FROM appointments
+WHERE id_status = 2
+AND MONTH(appointment_date) = 11;
+
+SELECT CONCAT('Пациентов: ', COUNT(*)) AS summary
+FROM patients
+
+UNION ALL
+
+SELECT CONCAT('Врачей: ', COUNT(*))
+FROM doctors
+
+UNION ALL
+
+SELECT CONCAT('Услуг: ', COUNT(*))
+FROM services;
+
