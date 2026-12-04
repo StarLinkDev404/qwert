@@ -1,0 +1,16 @@
+SELECT
+    TABLE_NAME,
+    COLUMN_NAME,
+    COLUMN_TYPE
+FROM INFORMATION_SCHEMA.COLUMNS
+WHERE TABLE_SCHEMA = 'hospital_db'
+AND TABLE_NAME IN (
+    'doctors',
+    'specializations',
+    'services',
+    'diagnoses',
+    'appointments',
+    'appointment_statuses',
+    'appointment_services'
+)
+ORDER BY TABLE_NAME, ORDINAL_POSITION;
