@@ -14,3 +14,36 @@ AND TABLE_NAME IN (
     'appointment_services'
 )
 ORDER BY TABLE_NAME, ORDINAL_POSITION;
+
+
+
+SELECT
+    CONCAT(u.surname, ' ', u.name, ' ', u.patronymic) AS ФИО,
+    p.phone AS Телефон,
+    p.birth_date AS Дата_рождения
+FROM patients p
+JOIN users u ON p.id_user = u.id
+WHERE p.birth_date <= '1961-12-01'
+ORDER BY p.birth_date;
+
+
+
+SELECT
+    CONCAT(u.surname, ' ', u.name, ' ', u.patronymic) AS ФИО,
+    d.experience_years AS Стаж
+FROM doctors d
+JOIN users u ON d.id_user = u.id
+WHERE d.experience_years > 15
+ORDER BY d.experience_years DESC;
+
+
+SELECT
+    d.code AS Код,
+    d.name AS Диагноз,
+    COUNT(a.id) AS Количество_случаев
+FROM diagnoses d
+JOIN appointments a ON d.id = a.id_diagnosis
+GROUP BY d.id, d.code, d.name
+ORDER BY Количество_случаев DESC
+LIMIT 3;
+
