@@ -19,6 +19,18 @@ GROUP BY id_doctor
 ORDER BY total_appointments DESC;
 
 SELECT
+    s.id,
+    s.name,
+    SUM(aps.amount) AS total_amount
+FROM services s
+JOIN appointment_services aps
+    ON s.id = aps.id_service
+GROUP BY s.id, s.name
+HAVING SUM(aps.amount) >= 5
+ORDER BY total_amount DESC;
+
+
+SELECT
     a.id_doctor,
     ast.name AS status,
     COUNT(a.id) AS total_appointments
