@@ -41,3 +41,48 @@ WHERE a.id_doctor IN (1, 2, 3)
 GROUP BY a.id_doctor, ast.id, ast.name
 ORDER BY a.id_doctor, ast.id;
 
+
+
+
+
+
+
+SELECT *
+FROM appointments
+WHERE id_doctor IN (1, 2, 3)
+AND appointment_date >= '2026-11-01'
+AND appointment_date < '2026-12-01'
+ORDER BY appointment_date, appointment_time;
+
+SELECT
+    surname,
+    name,
+    patronymic,
+    login,
+    id_role
+FROM users
+WHERE id_role <> 4
+ORDER BY id_role ASC, surname ASC;
+
+SELECT
+    code,
+    name
+FROM diagnoses
+WHERE code LIKE 'J%'
+ORDER BY code ASC;
+
+SELECT
+    id,
+    name,
+    price
+FROM services
+ORDER BY price DESC
+LIMIT 3;
+
+SELECT *
+FROM appointments
+WHERE id_status IN (3, 4)
+AND appointment_date >= '2026-10-01'
+AND appointment_date < '2026-12-01'
+ORDER BY appointment_date ASC;
+
