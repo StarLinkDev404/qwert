@@ -1,0 +1,31 @@
+SELECT DISTINCT id_doctor
+FROM appointments
+WHERE id_status = 1
+ORDER BY id_doctor;
+
+SELECT
+    COUNT(*) AS total_appointments,
+    COUNT(DISTINCT id_patient) AS unique_patients
+FROM appointments
+WHERE MONTH(appointment_date) = 11;
+
+SELECT
+    id_doctor,
+    COUNT(*) AS total_appointments
+FROM appointments
+WHERE id_status = 2
+AND MONTH(appointment_date) = 10
+GROUP BY id_doctor
+ORDER BY total_appointments DESC;
+
+SELECT
+    a.id_doctor,
+    ast.name AS status,
+    COUNT(a.id) AS total_appointments
+FROM appointments a
+JOIN appointment_statuses ast
+    ON a.id_status = ast.id
+WHERE a.id_doctor IN (1, 2, 3)
+GROUP BY a.id_doctor, ast.id, ast.name
+ORDER BY a.id_doctor, ast.id;
+
