@@ -1,0 +1,334 @@
+CREATE DATABASE IF NOT EXISTS aviakompaniya
+CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+USE aviakompaniya;
+
+CREATE TABLE airports (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    city VARCHAR(100) NOT NULL,
+    airport_name VARCHAR(150) NOT NULL,
+    country VARCHAR(100) NOT NULL
+);
+
+CREATE TABLE routes (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    departure_airport_id INT UNSIGNED NOT NULL,
+    arrival_airport_id INT UNSIGNED NOT NULL,
+    FOREIGN KEY (departure_airport_id) REFERENCES airports(id),
+    FOREIGN KEY (arrival_airport_id) REFERENCES airports(id),
+    UNIQUE (departure_airport_id, arrival_airport_id)
+);
+
+CREATE TABLE captains (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    surname VARCHAR(100) NOT NULL,
+    first_name VARCHAR(100) NOT NULL,
+    patronymic VARCHAR(100),
+    birth_date DATE NOT NULL,
+    license_number VARCHAR(50) NOT NULL UNIQUE
+);
+
+CREATE TABLE aircraft (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    tail_number VARCHAR(30) NOT NULL UNIQUE,
+    model VARCHAR(100) NOT NULL,
+    capacity SMALLINT UNSIGNED NOT NULL,
+    manufacture_year YEAR NOT NULL,
+    captain_id INT UNSIGNED NOT NULL UNIQUE,
+    FOREIGN KEY (captain_id) REFERENCES captains(id)
+);
+
+CREATE TABLE passengers (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    surname VARCHAR(100) NOT NULL,
+    first_name VARCHAR(100) NOT NULL,
+    patronymic VARCHAR(100),
+    birth_date DATE NOT NULL,
+    passport_number VARCHAR(30) NOT NULL UNIQUE
+);
+
+CREATE TABLE flights (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    flight_number VARCHAR(20) NOT NULL UNIQUE,
+    route_id INT UNSIGNED NOT NULL,
+    aircraft_id INT UNSIGNED NOT NULL,
+    departure_at DATETIME NOT NULL,
+    arrival_at DATETIME NOT NULL,
+    ticket_price DECIMAL(10,2) NOT NULL,
+    status ENUM('scheduled','completed','cancelled')
+        NOT NULL DEFAULT 'scheduled',
+    FOREIGN KEY (route_id) REFERENCES routes(id),
+    FOREIGN KEY (aircraft_id) REFERENCES aircraft(id)
+);
+
+CREATE TABLE tickets (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    flight_id INT UNSIGNED NOT NULL,
+    passenger_id INT UNSIGNED NOT NULL,
+    seat_number VARCHAR(10) NOT NULL,
+    purchase_date DATETIME NOT NULL,
+    paid_amount DECIMAL(10,2) NOT NULL,
+    FOREIGN KEY (flight_id) REFERENCES flights(id)
+        ON DELETE CASCADE,
+    FOREIGN KEY (passenger_id) REFERENCES passengers(id),
+    UNIQUE (flight_id, passenger_id),
+    UNIQUE (flight_id, seat_number)
+);
+
+
+
+
+
+INSERT INTO airports VALUES
+(1,'Минск','Национальный аэропорт Минск','Беларусь'),
+(2,'Рига','Международный аэропорт Рига','Латвия'),
+(3,'Франкфурт','Аэропорт Франкфурт','Германия'),
+(4,'Калининград','Аэропорт Храброво','Россия'),
+(5,'Москва','Аэропорт Шереметьево','Россия'),
+(6,'Стамбул','Аэропорт Стамбул','Турция');
+
+INSERT INTO routes VALUES
+(1,1,2),
+(2,1,3),
+(3,4,5),
+(4,4,2),
+(5,2,3),
+(6,1,5);
+
+INSERT INTO captains VALUES
+(1,'Петров','Алексей','Иванович','1978-04-12','CAP-1001'),
+(2,'Сидоров','Павел','Олегович','1968-11-02','CAP-1002'),
+(3,'Смирнов','Антон','Сергеевич','1980-06-18','CAP-1003'),
+(4,'Козлова','Елена','Викторовна','1975-09-25','CAP-1004'),
+(5,'Орлов','Дмитрий','Андреевич','1982-02-03','CAP-1005');
+
+INSERT INTO aircraft VALUES
+(1,'EW-101PA','Boeing 737-800',189,2012,1),
+(2,'EW-202SI','Airbus A320',180,2015,2),
+(3,'EW-303SM','Embraer 190',110,2017,3),
+(4,'EW-404KZ','Boeing 737-800',189,2013,4),
+(5,'EW-505OR','Airbus A321',220,2018,5);
+
+INSERT INTO passengers VALUES
+(1,'Григорьева','Ксения','Михайловна','1992-05-14','MP1000001'),
+(2,'Иванов','Иван','Петрович','1988-03-20','MP1000002'),
+(3,'Иванова','Мария','Сергеевна','1995-08-11','MP1000003'),
+(4,'Кузнецов','Артём','Олегович','1985-01-09','MP1000004'),
+(5,'Соколова','Анна','Владимировна','1990-12-30','MP1000005');
+
+INSERT INTO flights VALUES
+(1,'PO-101',1,1,'2027-01-05 08:30:00','2027-01-05 10:00:00',8500,'scheduled'),
+(2,'PO-102',1,2,'2027-01-06 15:00:00','2027-01-06 16:30:00',9200,'scheduled'),
+(3,'PO-203',2,3,'2020-02-10 09:00:00','2020-02-10 11:30:00',18000,'completed'),
+(4,'PO-104',1,1,'2020-03-22 12:00:00','2020-03-22 13:30:00',9000,'completed'),
+(5,'PO-305',3,4,'2020-01-25 07:00:00','2020-01-25 08:30:00',7500,'completed'),
+(6,'PO-406',4,5,'2027-02-01 10:00:00','2027-02-01 11:40:00',12000,'scheduled'),
+(7,'PO-207',2,2,'2027-01-10 16:00:00','2027-01-10 18:30:00',15000,'scheduled'),
+(8,'PO-108',1,3,'2027-03-15 18:00:00','2027-03-15 19:30:00',8800,'cancelled'),
+(9,'PO-109',1,4,'2027-01-07 10:00:00','2027-01-07 11:30:00',9100,'scheduled'),
+(10,'PO-610',6,5,'2027-01-12 09:00:00','2027-01-12 10:30:00',11000,'scheduled');
+
+INSERT INTO tickets VALUES
+(1,3,1,'12A','2020-02-01 10:00:00',18000),
+(2,4,1,'08C','2020-03-10 12:00:00',9000),
+(3,9,2,'14B','2026-12-01 09:30:00',9100),
+(4,1,3,'10A','2026-12-02 11:00:00',8500),
+(5,6,4,'18D','2026-12-03 14:00:00',12000),
+(6,7,5,'03F','2026-12-04 15:00:00',15000),
+(7,5,2,'06A','2020-01-10 08:00:00',7500);
+
+UPDATE flights f
+SET status = 'cancelled'
+WHERE NOT EXISTS (
+    SELECT 1 FROM tickets t
+    WHERE t.flight_id = f.id
+);
+
+
+
+
+
+SELECT
+    a.id AS aircraft_id,
+    a.tail_number,
+    a.model,
+    a.capacity,
+    CONCAT(c.surname,' ',c.first_name,' ',c.patronymic) AS captain,
+    c.birth_date
+FROM aircraft a
+JOIN captains c ON c.id = a.captain_id
+ORDER BY a.id;
+
+
+
+
+SELECT
+    CONCAT(p.surname,' ',LEFT(p.first_name,1),'.',
+    LEFT(p.patronymic,1),'.') AS passenger,
+    f.flight_number,
+    dep.city AS departure_city,
+    arr.city AS arrival_city,
+    f.departure_at
+FROM passengers p
+JOIN tickets t ON t.passenger_id = p.id
+JOIN flights f ON f.id = t.flight_id
+JOIN routes r ON r.id = f.route_id
+JOIN airports dep ON dep.id = r.departure_airport_id
+JOIN airports arr ON arr.id = r.arrival_airport_id
+WHERE p.surname = 'Григорьева'
+AND p.first_name = 'Ксения'
+AND p.patronymic = 'Михайловна'
+AND f.status = 'completed'
+ORDER BY f.departure_at;
+
+
+SELECT
+    f.flight_number,
+    dep.city AS departure_city,
+    arr.city AS arrival_city,
+    f.departure_at,
+    f.ticket_price
+FROM flights f
+JOIN routes r ON r.id = f.route_id
+JOIN airports dep ON dep.id = r.departure_airport_id
+JOIN airports arr ON arr.id = r.arrival_airport_id
+WHERE dep.city = 'Минск'
+AND arr.city = 'Рига'
+AND f.departure_at >= NOW()
+AND f.status = 'scheduled'
+ORDER BY f.departure_at
+LIMIT 1;
+
+
+
+
+SELECT
+    f.flight_number,
+    f.departure_at,
+    f.arrival_at,
+    f.status,
+    f.ticket_price
+FROM flights f
+WHERE f.aircraft_id IN (
+    SELECT a.id
+    FROM aircraft a
+    JOIN captains c ON c.id = a.captain_id
+    WHERE c.surname = 'Петров'
+)
+ORDER BY f.departure_at;
+
+
+
+
+SELECT
+    p.surname,
+    p.first_name,
+    p.patronymic,
+    f.flight_number,
+    f.departure_at,
+    dep.city AS departure_city,
+    arr.city AS arrival_city
+FROM passengers p
+JOIN tickets t ON t.passenger_id = p.id
+JOIN flights f ON f.id = t.flight_id
+JOIN routes r ON r.id = f.route_id
+JOIN airports dep ON dep.id = r.departure_airport_id
+JOIN airports arr ON arr.id = r.arrival_airport_id
+WHERE p.surname LIKE 'Иван%'
+ORDER BY p.surname, f.departure_at;
+
+
+
+SELECT
+    f.flight_number,
+    dep.city AS departure_city,
+    arr.city AS arrival_city,
+    f.departure_at,
+    f.arrival_at,
+    f.status
+FROM flights f
+JOIN routes r ON r.id = f.route_id
+JOIN airports dep ON dep.id = r.departure_airport_id
+JOIN airports arr ON arr.id = r.arrival_airport_id
+WHERE f.departure_at >= '2020-01-20'
+AND f.departure_at < '2020-03-24'
+ORDER BY f.departure_at;
+
+
+
+SELECT
+    flight_number,
+    departure_at,
+    ticket_price,
+    status
+FROM flights
+WHERE ticket_price > 10000
+ORDER BY ticket_price DESC;
+
+
+
+
+SELECT
+    id,
+    surname,
+    first_name,
+    patronymic,
+    birth_date
+FROM captains
+WHERE YEAR(birth_date) IN (1978,1968)
+ORDER BY birth_date;
+
+
+
+SELECT
+    f.flight_number,
+    f.departure_at,
+    f.status
+FROM flights f
+WHERE f.status = 'cancelled'
+AND NOT EXISTS (
+    SELECT 1
+    FROM tickets t
+    WHERE t.flight_id = f.id
+)
+ORDER BY f.departure_at;
+
+
+
+SELECT
+    dep.city AS departure_city,
+    arr.city AS arrival_city,
+    dep.airport_name AS departure_airport,
+    arr.airport_name AS arrival_airport
+FROM routes r
+JOIN airports dep ON dep.id = r.departure_airport_id
+JOIN airports arr ON arr.id = r.arrival_airport_id
+WHERE dep.city = 'Калининград'
+ORDER BY arr.city;
+
+
+
+DROP TRIGGER IF EXISTS trg_ticket_after_delete;
+
+DELIMITER //
+
+CREATE TRIGGER trg_ticket_after_delete
+AFTER DELETE ON tickets
+FOR EACH ROW
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM tickets
+        WHERE flight_id = OLD.flight_id
+    ) THEN
+        UPDATE flights
+        SET status = 'cancelled'
+        WHERE id = OLD.flight_id;
+    END IF;
+END//
+
+DELIMITER ;
+
+
+
+
+
